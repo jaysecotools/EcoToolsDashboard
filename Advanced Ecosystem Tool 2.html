@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecosystem Health Assessment | Advanced Analytics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-dark: #1b5e20;
+            --primary-light: #81c784;
+            --secondary: #ff9800;
+            --success: #4caf50;
+            --warning: #ffc107;
+            --danger: #f44336;
+            --info: #2196f3;
+            --light: #f8f9fa;
+            --dark: #212121;
+            --gray: #6c757d;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f7f0 0%, #e0f2e9 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #0d1f0d 0%, #1a3c1a 100%);
+            color: var(--light);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .dark-mode .header {
+            background: #1e2a1e;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 2.2rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .dark-mode .header h1 {
+            color: var(--primary-light);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        /* Controls */
+        .controls-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .controls-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+
+        .dark-mode .card {
+            background: #1e2a1e;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dark-mode .card h2 {
+            color: var(--primary-light);
+        }
+
+        /* Component Selection */
+        .component-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .component-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .dark-mode .component-item {
+            border-color: #3a4a3a;
+        }
+
+        .component-item:hover {
+            border-color: var(--primary-light);
+            background: rgba(46, 125, 50, 0.05);
+        }
+
+        .dark-mode .component-item:hover {
+            background: rgba(129, 199, 132, 0.1);
+        }
+
+        .component-item.selected {
+            border-color: var(--primary);
+            background: rgba(46, 125, 50, 0.1);
+        }
+
+        .dark-mode .component-item.selected {
+            border-color: var(--primary-light);
+            background: rgba(129, 199, 132, 0.2);
+        }
+
+        .component-info {
+            margin-left: auto;
+            color: var(--gray);
+            cursor: help;
+        }
+
+        /* Sliders with SMOOTH Value Indicators */
+        .slider-container {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.02);
+            border-radius: 8px;
+        }
+
+        .dark-mode .slider-container {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .slider-label {
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dark-mode .slider-label {
+            color: var(--light);
+        }
+
+        .slider-value {
+            font-weight: bold;
+            color: var(--primary);
+            min-width: 40px;
+            text-align: right;
+            font-size: 1.2rem;
+        }
+
+        /* SMOOTH GRADIENT SLIDER - Adapted for ecosystem health (0-5 scale) */
+        .slider {
+            width: 100%;
+            height: 10px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: linear-gradient(to right,
+                #f44336 0%,    /* Red */
+                #ff7043 20%,   /* Red-Orange */
+                #ff9800 40%,   /* Orange */
+                #ffc107 60%,   /* Amber */
+                #cddc39 80%,   /* Lime */
+                #4caf50 100%   /* Green */
+            );
+            border-radius: 5px;
+            outline: none;
+            margin: 15px 0;
+            transition: background 0.3s ease;
+        }
+
+        .dark-mode .slider {
+            background: linear-gradient(to right,
+                #d32f2f 0%,    /* Darker Red */
+                #f57c00 20%,   /* Darker Orange */
+                #ffa000 40%,   /* Dark Amber */
+                #ffb300 60%,   /* Dark Yellow */
+                #afb42b 80%,   /* Dark Lime */
+                #388e3c 100%   /* Dark Green */
+            );
+        }
+
+        /* Slider thumb styling */
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid var(--primary);
+            cursor: pointer;
+            box-shadow: 
+                0 0 0 2px rgba(255, 255, 255, 0.9),
+                0 3px 10px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s ease;
+            transform: translateZ(0);
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 
+                0 0 0 3px rgba(255, 255, 255, 0.95),
+                0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .slider::-webkit-slider-thumb:active {
+            transform: scale(1.15);
+            box-shadow: 
+                0 0 0 4px rgba(46, 125, 50, 0.2),
+                0 6px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid var(--primary);
+            cursor: pointer;
+            box-shadow: 
+                0 0 0 2px rgba(255, 255, 255, 0.9),
+                0 3px 10px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .slider::-moz-range-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 
+                0 0 0 3px rgba(255, 255, 255, 0.95),
+                0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Score indicators on slider - for 0-5 scale */
+        .slider-marks {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 5px;
+            margin-top: 5px;
+        }
+
+        .slider-mark {
+            font-size: 0.8rem;
+            color: var(--gray);
+            text-align: center;
+            width: 20px;
+            opacity: 0.7;
+            transition: opacity 0.2s ease;
+        }
+
+        .slider-mark:hover {
+            opacity: 1;
+            color: var(--primary);
+        }
+
+        .dark-mode .slider-mark {
+            color: #a0aec0;
+        }
+
+        /* Criteria display */
+        .score-criteria {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        .dark-mode .score-criteria {
+            background: #2c3a2c;
+            border-color: #3a4a3a;
+        }
+
+        .score-criteria.active {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .criteria-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #e0e0e0;
+        }
+
+        .dark-mode .criteria-item {
+            border-bottom-color: #3a4a3a;
+        }
+
+        .criteria-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .criteria-range {
+            font-weight: bold;
+            min-width: 60px;
+            color: var(--primary);
+            padding: 2px 6px;
+            background: rgba(46, 125, 50, 0.1);
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .dark-mode .criteria-range {
+            color: var(--primary-light);
+            background: rgba(129, 199, 132, 0.1);
+        }
+
+        .criteria-description {
+            flex: 1;
+            margin-left: 12px;
+            line-height: 1.4;
+        }
+
+        .toggle-criteria {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: var(--transition);
+            background: rgba(46, 125, 50, 0.05);
+        }
+
+        .dark-mode .toggle-criteria {
+            color: var(--primary-light);
+            background: rgba(129, 199, 132, 0.05);
+        }
+
+        .toggle-criteria:hover {
+            background: rgba(46, 125, 50, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .dark-mode .toggle-criteria:hover {
+            background: rgba(129, 199, 132, 0.1);
+        }
+
+        /* Score Display */
+        .score-display {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: var(--border-radius);
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dark-mode .score-display {
+            background: linear-gradient(135deg, #1e2a1e, #0d1f0d);
+        }
+
+        .score-value {
+            font-size: 4rem;
+            font-weight: 800;
+            margin: 10px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .score-label {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .score-ring {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border: 8px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            top: -100px;
+            right: -100px;
+        }
+
+        /* Charts Container */
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        @media (max-width: 992px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-card {
+            height: 400px;
+            position: relative;
+        }
+
+        /* Recommendations */
+        .recommendations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .recommendation-card {
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(76, 175, 80, 0.05));
+            border-left: 4px solid var(--success);
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .recommendation-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .recommendation-card.warning {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(255, 193, 7, 0.05));
+            border-left-color: var(--warning);
+        }
+
+        .recommendation-card.critical {
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.1), rgba(244, 67, 54, 0.05));
+            border-left-color: var(--danger);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(46, 125, 50, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+            border: 2px solid #e0e0e0;
+        }
+
+        .dark-mode .btn-secondary {
+            background: #3a4a3a;
+            color: var(--light);
+            border-color: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .dark-mode .btn-secondary:hover {
+            background: #4a5a4a;
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dark-mode .modal-content {
+            background: #1e2a1e;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: absolute;
+            background: var(--dark);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            max-width: 300px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-left: 3px solid var(--primary);
+        }
+
+        .tooltip.active {
+            opacity: 1;
+        }
+
+        /* Disclaimer */
+        .disclaimer {
+            margin-top: 30px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.02);
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .dark-mode .disclaimer {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: #3a4a3a;
+            color: #a0aec0;
+        }
+
+        /* Past Assessments */
+        .assessments-container {
+            margin-top: 30px;
+        }
+
+        .assessment-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: var(--transition);
+        }
+
+        .dark-mode .assessment-card {
+            background: #1e2a1e;
+            border-color: #3a4a3a;
+        }
+
+        .assessment-card:hover {
+            box-shadow: var(--box-shadow);
+        }
+
+        .assessment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .assessment-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 576px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .component-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .score-value {
+                font-size: 3rem;
+            }
+            
+            .slider::-webkit-slider-thumb {
+                width: 24px;
+                height: 24px;
+            }
+            
+            .slider::-moz-range-thumb {
+                width: 24px;
+                height: 24px;
+            }
+            
+            .recommendations-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .dark-mode .footer {
+            border-top-color: #3a4a3a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>
+                <i class="fas fa-leaf"></i>
+                Ecosystem Health Assessment Tool
+            </h1>
+            <div class="header-actions">
+                <button class="btn btn-secondary btn-icon" id="theme-toggle" title="Toggle Theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="btn btn-primary" id="reset-btn">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+                <button class="btn btn-primary" id="export-btn">
+                    <i class="fas fa-download"></i> Export Report
+                </button>
+            </div>
+        </header>
+
+        <!-- Quick Guide Banner -->
+        <div class="card" style="background: linear-gradient(135deg, #e8f5e9, #c8e6c9); margin-bottom: 20px; border-left: 4px solid var(--primary);">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <i class="fas fa-info-circle" style="font-size: 2rem; color: var(--primary);"></i>
+                <div>
+                    <h3 style="margin: 0 0 5px 0; color: var(--primary);">How to Use This Tool</h3>
+                    <p style="margin: 0; color: #555;">
+                        Each slider has <strong>objective criteria</strong> to help you accurately assess ecosystem health. 
+                        Click "Show Scoring Guide" below each slider for specific indicators.
+                        The <strong>colour gradient</strong> shows: <span style="color: #f44336;">Red = Poor</span> → 
+                        <span style="color: #ff9800;">Orange = Fair</span> → <span style="color: #4caf50;">Green = Good</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls Panel -->
+        <div class="controls-panel">
+            <div class="card">
+                <h2><i class="fas fa-list-check"></i> Assessment Components</h2>
+                <p class="description">Select components to include in your assessment:</p>
+                <div class="component-grid" id="component-grid">
+                    <!-- Components will be dynamically generated -->
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-tachometer-alt"></i> Component Ratings</h2>
+                <p class="description" style="color: var(--gray); margin-bottom: 20px;">
+                    <i class="fas fa-ruler-combined"></i> Use the objective criteria for accurate scoring. The smooth gradient shows ecosystem health levels (0-5 scale).
+                </p>
+                <div id="sliders-container">
+                    <!-- Sliders will be dynamically generated -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Score Display -->
+        <div class="score-display">
+            <div class="score-ring"></div>
+            <p class="score-label">Overall Ecosystem Health Score</p>
+            <div class="score-value" id="overall-score">0%</div>
+            <p class="score-description" id="score-description">Needs Assessment</p>
+            <div style="margin-top: 20px; display: flex; justify-content: center; gap: 30px; flex-wrap: wrap;">
+                <div style="background: rgba(255, 255, 255, 0.2); padding: 10px 20px; border-radius: 20px;">
+                    <div style="font-size: 1.5rem; font-weight: bold;">0-33%</div>
+                    <div>Critical</div>
+                </div>
+                <div style="background: rgba(255, 255, 255, 0.2); padding: 10px 20px; border-radius: 20px;">
+                    <div style="font-size: 1.5rem; font-weight: bold;">34-66%</div>
+                    <div>Moderate</div>
+                </div>
+                <div style="background: rgba(255, 255, 255, 0.2); padding: 10px 20px; border-radius: 20px;">
+                    <div style="font-size: 1.5rem; font-weight: bold;">67-100%</div>
+                    <div>Healthy</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-container">
+            <div class="card chart-card">
+                <h2><i class="fas fa-chart-radar"></i> Ecosystem Health Overview</h2>
+                <canvas id="radarChart"></canvas>
+            </div>
+            <div class="card chart-card">
+                <h2><i class="fas fa-chart-bar"></i> Component Comparison</h2>
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="card">
+            <h2><i class="fas fa-lightbulb"></i> Recommendations</h2>
+            <div class="recommendations-grid" id="recommendations-grid">
+                <!-- Recommendations will be dynamically generated -->
+            </div>
+        </div>
+
+        <!-- Assessment Actions -->
+        <div class="card">
+            <h2><i class="fas fa-floppy-disk"></i> Save & Export</h2>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 20px;">
+                <button class="btn btn-primary" id="save-assessment-btn">
+                    <i class="fas fa-save"></i> Save Assessment
+                </button>
+                <button class="btn btn-secondary" id="download-pdf-btn">
+                    <i class="fas fa-file-pdf"></i> Download PDF
+                </button>
+            </div>
+        </div>
+
+        <!-- Past Assessments -->
+        <div class="card assessments-container">
+            <h2><i class="fas fa-history"></i> Past Assessments</h2>
+            <button class="btn btn-secondary" id="clear-assessments-btn" style="margin-bottom: 20px;">
+                <i class="fas fa-trash"></i> Clear All Assessments
+            </button>
+            <div id="assessments-list">
+                <!-- Assessments will be dynamically loaded -->
+            </div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="disclaimer">
+            <h4><i class="fas fa-exclamation-triangle"></i> Disclaimer</h4>
+            <p>This Ecosystem Health Assessment Tool is designed for educational and informational purposes only. The assessments and recommendations provided are based on the input data and should not be considered as professional environmental advice. Users are encouraged to consult with environmental experts for detailed analysis and decision-making.</p>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>© 2025 Ecosystem Health Assessment Tool | Developed by Jay Rowley</p>
+            <p class="footer-note">This tool provides estimates based on objective criteria. For professional ecosystem assessments, consult certified environmental experts.</p>
+        </div>
+
+        <!-- Modal for detailed info -->
+        <div class="modal" id="info-modal">
+            <div class="modal-content">
+                <h3 id="modal-title"></h3>
+                <div id="modal-description"></div>
+                <div class="modal-actions" style="margin-top: 20px;">
+                    <button class="btn btn-primary" id="close-modal">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tooltip -->
+        <div class="tooltip" id="tooltip"></div>
+    </div>
+
+    <script>
+        // Component data for ecosystem health assessment (0-5 scale)
+        const components = [
+            {
+                id: 'species_diversity',
+                name: "Species Diversity",
+                value: 3,
+                category: "Biodiversity",
+                description: "Measures the variety of species within the ecosystem",
+                impact: "High",
+                unit: "Species Count",
+                criteria: [
+                    { range: "0-0", description: "Very Poor: Less than 10 species present." },
+                    { range: "1-1", description: "Poor: 10-20 species present." },
+                    { range: "2-2", description: "Fair: 21-30 species present." },
+                    { range: "3-3", description: "Good: 31-40 species present." },
+                    { range: "4-4", description: "Very Good: 41-50 species present." },
+                    { range: "5-5", description: "Excellent: More than 50 species present." }
+                ]
+            },
+            {
+                id: 'ecosystem_connectivity',
+                name: "Ecosystem Connectivity",
+                value: 3,
+                category: "Habitat",
+                description: "Assesses the degree of habitat connectivity and fragmentation",
+                impact: "High",
+                unit: "% Fragmentation",
+                criteria: [
+                    { range: "0-0", description: "Very Poor: More than 80% habitat fragmentation." },
+                    { range: "1-1", description: "Poor: 61-80% habitat fragmentation." },
+                    { range: "2-2", description: "Fair: 41-60% habitat fragmentation." },
+                    { range: "3-3", description: "Good: 21-40% habitat fragmentation." },
+                    { range: "4-4", description: "Very Good: 10-20% habitat fragmentation." },
+                    { range: "5-5", description: "Excellent: Less than 10% habitat fragmentation." }
+                ]
+            },
+            {
+                id: 'water_availability',
+                name: "Water Availability",
+                value: 3,
+                category: "Resources",
+                description: "Evaluates the quantity and quality of water sources",
+                impact: "High",
+                unit: "% Clean Water",
+                criteria: [
+                    { range: "0-0", description: "Very Poor: Less than 10% of water sources are clean and available." },
+                    { range: "1-1", description: "Poor: 10-30% of water sources are clean and available." },
+                    { range: "2-2", description: "Fair: 31-50% of water sources are clean and available." },
+                    { range: "3-3", description: "Good: 51-70% of water sources are clean and available." },
+                    { range: "4-4", description: "Very Good: 71-90% of water sources are clean and available." },
+                    { range: "5-5", description: "Excellent: More than 90% of water sources are clean and available." }
+                ]
+            },
+            {
+                id: 'fauna_presence',
+                name: "Fauna Presence",
+                value: 3,
+                category: "Biodiversity",
+                description: "Tracks the presence and health of key animal species",
+                impact: "Medium",
+                unit: "% Key Species",
+                criteria: [
+                    { range: "0-0", description: "Very Poor: Less than 10% of key species present." },
+                    { range: "1-1", description: "Poor: 10-30% of key species present." },
+                    { range: "2-2", description: "Fair: 31-50% of key species present." },
+                    { range: "3-3", description: "Good: 51-70% of key species present." },
+                    { range: "4-4", description: "Very Good: 71-90% of key species present." },
+                    { range: "5-5", description: "Excellent: More than 90% of key species present." }
+                ]
+            },
+            {
+                id: 'invasive_species',
+                name: "Invasive Species",
+                value: 3,
+                category: "Threats",
+                description: "Monitors the impact and spread of non-native species",
+                impact: "High",
+                unit: "% Area Affected",
+                criteria: [
+                    { range: "0-0", description: "Very Poor: More than 80% of the area affected by invasive species." },
+                    { range: "1-1", description: "Poor: 61-80% of the area affected by invasive species." },
+                    { range: "2-2", description: "Fair: 41-60% of the area affected by invasive species." },
+                    { range: "3-3", description: "Good: 21-40% of the area affected by invasive species." },
+                    { range: "4-4", description: "Very Good: 10-20% of the area affected by invasive species." },
+                    { range: "5-5", description: "Excellent: Less than 10% of the area affected by invasive species." }
+                ]
+            },
+            {
+                id: 'soil_quality',
+                name: "Soil Quality",
+                value: 3,
+                category: "Resources",
+                description: "Assesses soil health through indicators like pH, organic matter, and nutrient levels",
+                impact: "Medium",
+                unit: "Soil Health Index",
+                criteria: [
+                    { range: "0-0", description: "Very Poor: pH < 4.5, organic matter < 1%, nutrient levels very low." },
+                    { range: "1-1", description: "Poor: pH 4.5-5.5, organic matter 1-2%, nutrient levels low." },
+                    { range: "2-2", description: "Fair: pH 5.6-6.5, organic matter 2-3%, nutrient levels moderate." },
+                    { range: "3-3", description: "Good: pH 6.6-7.5, organic matter 3-4%, nutrient levels good." },
+                    { range: "4-4", description: "Very Good: pH 7.6-8.5, organic matter 4-5%, nutrient levels high." },
+                    { range: "5-5", description: "Excellent: pH 8.6-9.5, organic matter > 5%, nutrient levels very high." }
+                ]
+            },
+            {
+                id: 'habitat_availability',
+                name: "Habitat Availability",
+                value: 3,
+                category: "Habitat",
+                description: "Measures the extent and quality of different habitat types",
+                impact: "Medium",
+                unit: "% Available Habitat",
+                criteria: [
+                    { range: "0-0", description: "Very Poor: Less than 10% of habitat types are available and in good condition." },
+                    { range: "1-1", description: "Poor: 10-30% of habitat types are available and in good condition." },
+                    { range: "2-2", description: "Fair: 31-50% of habitat types are available and in good condition." },
+                    { range: "3-3", description: "Good: 51-70% of habitat types are available and in good condition." },
+                    { range: "4-4", description: "Very Good: 71-90% of habitat types are available and in good condition." },
+                    { range: "5-5", description: "Excellent: More than 90% of habitat types are available and in good condition." }
+                ]
+            },
+            {
+                id: 'human_impact',
+                name: "Human Impact",
+                value: 3,
+                category: "Threats",
+                description: "Evaluates the effects of human activities on the ecosystem",
+                impact: "High",
+                unit: "% Area Impacted",
+                criteria: [
+                    { range: "0-0", description: "Very Poor: More than 80% of the area is negatively impacted by human activities." },
+                    { range: "1-1", description: "Poor: 61-80% of the area is negatively impacted by human activities." },
+                    { range: "2-2", description: "Fair: 41-60% of the area is negatively impacted by human activities." },
+                    { range: "3-3", description: "Good: 21-40% of the area is negatively impacted by human activities." },
+                    { range: "4-4", description: "Very Good: 10-20% of the area is negatively impacted by human activities." },
+                    { range: "5-5", description: "Excellent: Less than 10% of the area is negatively impacted by human activities." }
+                ]
+            },
+            {
+                id: 'vegetation_cover',
+                name: "Vegetation Cover",
+                value: 3,
+                category: "Habitat",
+                description: "Assesses the extent and health of plant cover",
+                impact: "Medium",
+                unit: "% Vegetation Cover",
+                criteria: [
+                    { range: "0-0", description: "Very Poor: Less than 10% vegetation cover." },
+                    { range: "1-1", description: "Poor: 10-30% vegetation cover." },
+                    { range: "2-2", description: "Fair: 31-50% vegetation cover." },
+                    { range: "3-3", description: "Good: 51-70% vegetation cover." },
+                    { range: "4-4", description: "Very Good: 71-90% vegetation cover." },
+                    { range: "5-5", description: "Excellent: More than 90% vegetation cover." }
+                ]
+            }
+        ];
+
+        // Initialize with first 6 components selected
+        let selectedComponents = components.slice(0, 6);
+        let radarChart, barChart;
+
+        // DOM Elements
+        const componentGrid = document.getElementById('component-grid');
+        const slidersContainer = document.getElementById('sliders-container');
+        const overallScoreElement = document.getElementById('overall-score');
+        const scoreDescriptionElement = document.getElementById('score-description');
+        const recommendationsGrid = document.getElementById('recommendations-grid');
+        const themeToggle = document.getElementById('theme-toggle');
+        const resetBtn = document.getElementById('reset-btn');
+        const exportBtn = document.getElementById('export-btn');
+        const saveAssessmentBtn = document.getElementById('save-assessment-btn');
+        const downloadPdfBtn = document.getElementById('download-pdf-btn');
+        const clearAssessmentsBtn = document.getElementById('clear-assessments-btn');
+        const assessmentsList = document.getElementById('assessments-list');
+        const infoModal = document.getElementById('info-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDescription = document.getElementById('modal-description');
+        const closeModal = document.getElementById('close-modal');
+        const tooltip = document.getElementById('tooltip');
+
+        // Initialize the application
+        function init() {
+            renderComponentGrid();
+            renderSliders();
+            initializeCharts();
+            updateDashboard();
+            loadAssessments();
+            setupEventListeners();
+        }
+
+        // Render component selection grid
+        function renderComponentGrid() {
+            componentGrid.innerHTML = '';
+            
+            components.forEach((component) => {
+                const isSelected = selectedComponents.some(c => c.id === component.id);
+                
+                const item = document.createElement('div');
+                item.className = `component-item ${isSelected ? 'selected' : ''}`;
+                item.dataset.id = component.id;
+                item.innerHTML = `
+                    <input type="checkbox" id="comp-${component.id}" ${isSelected ? 'checked' : ''} hidden>
+                    <i class="fas fa-${getComponentIcon(component.category)}"></i>
+                    <span>${component.name}</span>
+                    <span class="component-info" data-tooltip="${component.description}">
+                        <i class="fas fa-info-circle"></i>
+                    </span>
+                `;
+                
+                item.addEventListener('click', (e) => {
+                    if (!e.target.classList.contains('component-info')) {
+                        toggleComponent(component.id);
+                    }
+                });
+                
+                const infoIcon = item.querySelector('.component-info');
+                infoIcon.addEventListener('click', () => showComponentInfo(component));
+                
+                componentGrid.appendChild(item);
+            });
+        }
+
+        // Render sliders with objective criteria
+        function renderSliders() {
+            slidersContainer.innerHTML = '';
+            
+            selectedComponents.forEach((component) => {
+                const sliderContainer = document.createElement('div');
+                sliderContainer.className = 'slider-container';
+                sliderContainer.dataset.id = component.id;
+                
+                const header = document.createElement('div');
+                header.className = 'slider-header';
+                
+                const label = document.createElement('div');
+                label.className = 'slider-label';
+                label.innerHTML = `<i class="fas fa-${getComponentIcon(component.category)}"></i> ${component.name}`;
+                
+                const value = document.createElement('span');
+                value.className = 'slider-value';
+                value.textContent = component.value;
+                value.id = `value-${component.id}`;
+                
+                header.appendChild(label);
+                header.appendChild(value);
+                
+                const slider = document.createElement('input');
+                slider.type = 'range';
+                slider.min = 0;
+                slider.max = 5;
+                slider.value = component.value;
+                slider.className = 'slider';
+                slider.dataset.id = component.id;
+                
+                slider.addEventListener('input', (e) => {
+                    const id = e.target.dataset.id;
+                    const newValue = parseInt(e.target.value);
+                    updateComponentValue(id, newValue);
+                });
+                
+                // Add slider marks for 0-5 scale
+                const marks = document.createElement('div');
+                marks.className = 'slider-marks';
+                marks.innerHTML = `
+                    <span class="slider-mark" style="color: #f44336;">0</span>
+                    <span class="slider-mark">1</span>
+                    <span class="slider-mark">2</span>
+                    <span class="slider-mark" style="color: #ff9800;">3</span>
+                    <span class="slider-mark">4</span>
+                    <span class="slider-mark" style="color: #4caf50;">5</span>
+                `;
+                
+                // Add criteria display
+                const criteriaToggle = document.createElement('button');
+                criteriaToggle.className = 'toggle-criteria';
+                criteriaToggle.innerHTML = `
+                    <i class="fas fa-question-circle"></i>
+                    Show Scoring Guide
+                `;
+                
+                const criteriaDisplay = document.createElement('div');
+                criteriaDisplay.className = 'score-criteria';
+                criteriaDisplay.id = `criteria-${component.id}`;
+                
+                // Populate criteria
+                component.criteria.forEach(criterion => {
+                    const criteriaItem = document.createElement('div');
+                    criteriaItem.className = 'criteria-item';
+                    
+                    const range = document.createElement('div');
+                    range.className = 'criteria-range';
+                    const score = parseInt(criterion.range.split('-')[0]);
+                    range.textContent = `${score}/5`;
+                    
+                    // Color code the range based on score
+                    if (score < 2) range.style.background = 'rgba(244, 67, 54, 0.15)';
+                    else if (score < 4) range.style.background = 'rgba(255, 152, 0, 0.15)';
+                    else range.style.background = 'rgba(76, 175, 80, 0.15)';
+                    
+                    const description = document.createElement('div');
+                    description.className = 'criteria-description';
+                    description.textContent = criterion.description;
+                    
+                    criteriaItem.appendChild(range);
+                    criteriaItem.appendChild(description);
+                    criteriaDisplay.appendChild(criteriaItem);
+                });
+                
+                criteriaToggle.addEventListener('click', () => {
+                    criteriaDisplay.classList.toggle('active');
+                    criteriaToggle.innerHTML = criteriaDisplay.classList.contains('active') ? 
+                        `<i class="fas fa-times"></i> Hide Scoring Guide` :
+                        `<i class="fas fa-question-circle"></i> Show Scoring Guide`;
+                });
+                
+                sliderContainer.appendChild(header);
+                sliderContainer.appendChild(slider);
+                sliderContainer.appendChild(marks);
+                sliderContainer.appendChild(criteriaToggle);
+                sliderContainer.appendChild(criteriaDisplay);
+                slidersContainer.appendChild(sliderContainer);
+            });
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            const radarCtx = document.getElementById('radarChart').getContext('2d');
+            const barCtx = document.getElementById('barChart').getContext('2d');
+            
+            // Radar Chart
+            radarChart = new Chart(radarCtx, {
+                type: 'radar',
+                data: {
+                    labels: selectedComponents.map(c => c.name),
+                    datasets: [{
+                        label: 'Current Score',
+                        data: selectedComponents.map(c => c.value),
+                        backgroundColor: 'rgba(46, 125, 50, 0.2)',
+                        borderColor: 'rgba(46, 125, 50, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(46, 125, 50, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(46, 125, 50, 1)'
+                    }, {
+                        label: 'Target Score',
+                        data: selectedComponents.map(() => 4),
+                        backgroundColor: 'rgba(255, 152, 0, 0.1)',
+                        borderColor: 'rgba(255, 152, 0, 0.5)',
+                        borderWidth: 1,
+                        borderDash: [5, 5],
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 5,
+                            ticks: {
+                                stepSize: 1,
+                                backdropColor: 'transparent'
+                            },
+                            grid: {
+                                color: document.body.classList.contains('dark-mode') ? 
+                                       'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: 11
+                                },
+                                color: document.body.classList.contains('dark-mode') ? 
+                                       'rgba(255, 255, 255, 0.8)' : 'rgba(0, 0, 0, 0.8)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const component = selectedComponents.find(c => c.name === context.label);
+                                    return `${context.label}: ${context.raw}/5`;
+                                }
+                            }
+                        },
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Bar Chart
+            barChart = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: selectedComponents.map(c => c.name),
+                    datasets: [{
+                        label: 'Score',
+                        data: selectedComponents.map(c => c.value),
+                        backgroundColor: selectedComponents.map(c => 
+                            getScoreColor(c.value / 5 * 10) // Convert 0-5 to 0-10 for color mapping
+                        ),
+                        borderColor: selectedComponents.map(c => 
+                            getScoreColor(c.value / 5 * 10, 1)
+                        ),
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 5,
+                            grid: {
+                                color: document.body.classList.contains('dark-mode') ? 
+                                       'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'
+                            },
+                            ticks: {
+                                stepSize: 1,
+                                color: document.body.classList.contains('dark-mode') ? 
+                                       'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.7)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: document.body.classList.contains('dark-mode') ? 
+                                       'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.7)',
+                                maxRotation: 45
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const component = selectedComponents.find(c => c.name === context.label);
+                                    return `Score: ${context.raw}/5 • ${component.category}`;
+                                }
+                            }
+                        },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            formatter: (value) => `${value}/5`,
+                            color: document.body.classList.contains('dark-mode') ? 
+                                   'rgba(255, 255, 255, 0.9)' : 'rgba(0, 0, 0, 0.9)',
+                            font: {
+                                weight: 'bold'
+                            }
+                        }
+                    }
+                },
+                plugins: [ChartDataLabels]
+            });
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            // Update overall score
+            const overallScore = calculateOverallScore();
+            overallScoreElement.textContent = `${overallScore}%`;
+            overallScoreElement.style.color = getScoreColor(overallScore / 10);
+            
+            // Update score description
+            const description = getScoreDescription(overallScore);
+            scoreDescriptionElement.textContent = description;
+            
+            // Update recommendations
+            updateRecommendations();
+            
+            // Update charts
+            updateCharts();
+        }
+
+        // Update charts with current data
+        function updateCharts() {
+            // Update radar chart
+            radarChart.data.labels = selectedComponents.map(c => c.name);
+            radarChart.data.datasets[0].data = selectedComponents.map(c => c.value);
+            
+            // Update bar chart
+            barChart.data.labels = selectedComponents.map(c => c.name);
+            barChart.data.datasets[0].data = selectedComponents.map(c => c.value);
+            barChart.data.datasets[0].backgroundColor = selectedComponents.map(c => 
+                getScoreColor(c.value / 5 * 10)
+            );
+            barChart.data.datasets[0].borderColor = selectedComponents.map(c => 
+                getScoreColor(c.value / 5 * 10, 1)
+            );
+            
+            // Update chart colors for dark mode
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            const gridColor = isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+            const textColor = isDarkMode ? 'rgba(255, 255, 255, 0.8)' : 'rgba(0, 0, 0, 0.8)';
+            const tickColor = isDarkMode ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.7)';
+            
+            radarChart.options.scales.r.grid.color = gridColor;
+            radarChart.options.scales.r.pointLabels.color = textColor;
+            barChart.options.scales.y.grid.color = gridColor;
+            barChart.options.scales.y.ticks.color = tickColor;
+            barChart.options.scales.x.ticks.color = tickColor;
+            
+            radarChart.update();
+            barChart.update();
+        }
+
+        // Calculate overall health score (0-100%)
+        function calculateOverallScore() {
+            if (selectedComponents.length === 0) return 0;
+            
+            const totalScore = selectedComponents.reduce((sum, comp) => sum + comp.value, 0);
+            const maxScore = selectedComponents.length * 5;
+            return Math.round((totalScore / maxScore) * 100);
+        }
+
+        // Update recommendations based on scores
+        function updateRecommendations() {
+            recommendationsGrid.innerHTML = '';
+            
+            const sortedComponents = [...selectedComponents]
+                .sort((a, b) => a.value - b.value)
+                .slice(0, 4); // Show top 4 areas needing improvement
+            
+            sortedComponents.forEach(component => {
+                const priority = getPriorityLevel(component.value);
+                const recommendation = getRecommendation(component, priority);
+                
+                const card = document.createElement('div');
+                card.className = `recommendation-card ${priority}`;
+                card.innerHTML = `
+                    <h4>${component.name} (${component.value}/5)</h4>
+                    <p>${recommendation}</p>
+                    <div class="recommendation-meta" style="display: flex; gap: 15px; margin-top: 10px; font-size: 0.85rem;">
+                        <span><i class="fas fa-bullseye"></i> Impact: ${component.impact}</span>
+                        <span><i class="fas fa-clock"></i> ${getTimeframe(component.impact)}</span>
+                    </div>
+                `;
+                
+                recommendationsGrid.appendChild(card);
+            });
+            
+            // If all scores are high
+            if (sortedComponents.length === 0 || sortedComponents[0].value >= 4) {
+                const card = document.createElement('div');
+                card.className = 'recommendation-card';
+                card.innerHTML = `
+                    <h4>Excellent Ecosystem Health!</h4>
+                    <p>Your ecosystem assessment shows strong health indicators. Continue monitoring and consider habitat enhancement projects to maintain biodiversity.</p>
+                `;
+                recommendationsGrid.appendChild(card);
+            }
+        }
+
+        // Toggle component selection
+        function toggleComponent(componentId) {
+            const component = components.find(c => c.id === componentId);
+            const isSelected = selectedComponents.some(c => c.id === componentId);
+            
+            if (isSelected) {
+                selectedComponents = selectedComponents.filter(c => c.id !== componentId);
+            } else {
+                selectedComponents.push(component);
+            }
+            
+            renderComponentGrid();
+            renderSliders();
+            updateDashboard();
+        }
+
+        // Update component value
+        function updateComponentValue(componentId, newValue) {
+            const component = selectedComponents.find(c => c.id === componentId);
+            if (component) {
+                component.value = newValue;
+                document.getElementById(`value-${componentId}`).textContent = newValue;
+                updateDashboard();
+            }
+        }
+
+        // Show component information modal
+        function showComponentInfo(component) {
+            modalTitle.textContent = `${component.name} - Detailed Information`;
+            modalDescription.innerHTML = `
+                <p><strong>Description:</strong> ${component.description}</p>
+                <p><strong>Category:</strong> ${component.category}</p>
+                <p><strong>Impact Level:</strong> ${component.impact}</p>
+                <p><strong>Measurement Unit:</strong> ${component.unit}</p>
+                <h4>Scoring Criteria (0-5 scale):</h4>
+                <div style="margin-top: 15px;">
+                    ${component.criteria.map(c => {
+                        const score = parseInt(c.range.split('-')[0]);
+                        return `
+                            <div style="margin-bottom: 10px; padding: 10px; background: ${getScoreColor(score/5*10, 0.1)}; border-radius: 6px; border-left: 4px solid ${getScoreColor(score/5*10, 1)};">
+                                <strong>${score}/5:</strong> ${c.description}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+            infoModal.classList.add('active');
+        }
+
+        // Save assessment to localStorage
+        function saveAssessment() {
+            const assessmentName = prompt("Enter a name for this assessment:", `Ecosystem Assessment ${new Date().toLocaleDateString()}`);
+            if (!assessmentName) return;
+
+            const assessment = {
+                id: Date.now().toString(),
+                name: assessmentName,
+                date: new Date().toISOString(),
+                components: selectedComponents.map(comp => ({
+                    name: comp.name,
+                    value: comp.value,
+                    description: comp.criteria[comp.value].description
+                })),
+                overallScore: calculateOverallScore(),
+                scoreDescription: getScoreDescription(calculateOverallScore())
+            };
+
+            let assessments = JSON.parse(localStorage.getItem('ecosystemAssessments')) || [];
+            assessments.unshift(assessment); // Add to beginning
+            localStorage.setItem('ecosystemAssessments', JSON.stringify(assessments));
+            
+            loadAssessments();
+            
+            // Show confirmation
+            alert('Assessment saved successfully!');
+        }
+
+        // Load assessments from localStorage
+        function loadAssessments() {
+            const assessments = JSON.parse(localStorage.getItem('ecosystemAssessments')) || [];
+            assessmentsList.innerHTML = '';
+            
+            if (assessments.length === 0) {
+                assessmentsList.innerHTML = '<p style="color: var(--gray); text-align: center; padding: 20px;">No saved assessments yet.</p>';
+                return;
+            }
+            
+            assessments.forEach((assessment) => {
+                const card = document.createElement('div');
+                card.className = 'assessment-card';
+                card.innerHTML = `
+                    <div class="assessment-header">
+                        <h4 style="margin: 0;">${assessment.name}</h4>
+                        <div class="assessment-actions">
+                            <button class="btn btn-secondary btn-sm" data-action="export" data-id="${assessment.id}">
+                                <i class="fas fa-download"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm" data-action="delete" data-id="${assessment.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p><small><i class="far fa-calendar"></i> ${new Date(assessment.date).toLocaleString()}</small></p>
+                    <p><strong>Overall Score:</strong> ${assessment.overallScore}% - ${assessment.scoreDescription}</p>
+                    <div style="margin-top: 10px;">
+                        <button class="btn btn-secondary btn-sm" data-action="view" data-id="${assessment.id}">
+                            <i class="fas fa-eye"></i> View Details
+                        </button>
+                    </div>
+                `;
+                
+                assessmentsList.appendChild(card);
+            });
+            
+            // Add event listeners to assessment buttons
+            assessmentsList.querySelectorAll('button').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const action = e.target.closest('button').dataset.action;
+                    const id = e.target.closest('button').dataset.id;
+                    
+                    if (action === 'delete') {
+                        deleteAssessment(id);
+                    } else if (action === 'export') {
+                        exportSingleAssessment(id);
+                    } else if (action === 'view') {
+                        viewAssessment(id);
+                    }
+                });
+            });
+        }
+
+        // Delete an assessment
+        function deleteAssessment(id) {
+            if (!confirm('Are you sure you want to delete this assessment?')) return;
+            
+            let assessments = JSON.parse(localStorage.getItem('ecosystemAssessments')) || [];
+            assessments = assessments.filter(a => a.id !== id);
+            localStorage.setItem('ecosystemAssessments', JSON.stringify(assessments));
+            loadAssessments();
+        }
+
+        // Export a single assessment as CSV
+        function exportSingleAssessment(id) {
+            const assessments = JSON.parse(localStorage.getItem('ecosystemAssessments')) || [];
+            const assessment = assessments.find(a => a.id === id);
+            
+            if (!assessment) return;
+            
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Ecosystem Health Assessment: " + assessment.name + "\n";
+            csvContent += "Date: " + new Date(assessment.date).toLocaleString() + "\n";
+            csvContent += "Overall Score: " + assessment.overallScore + "%\n\n";
+            csvContent += "Component,Score,Description\n";
+            
+            assessment.components.forEach(comp => {
+                csvContent += `"${comp.name}",${comp.value},"${comp.description}"\n`;
+            });
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `ecosystem_assessment_${assessment.name.replace(/\s+/g, '_')}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // View assessment details
+        function viewAssessment(id) {
+            const assessments = JSON.parse(localStorage.getItem('ecosystemAssessments')) || [];
+            const assessment = assessments.find(a => a.id === id);
+            
+            if (!assessment) return;
+            
+            modalTitle.textContent = assessment.name;
+            modalDescription.innerHTML = `
+                <p><strong>Date:</strong> ${new Date(assessment.date).toLocaleString()}</p>
+                <p><strong>Overall Score:</strong> ${assessment.overallScore}% - ${assessment.scoreDescription}</p>
+                <h4>Component Scores:</h4>
+                <div style="margin-top: 15px;">
+                    ${assessment.components.map(comp => {
+                        const scoreColor = getScoreColor(comp.value/5*10, 1);
+                        return `
+                            <div style="margin-bottom: 10px; padding: 10px; background: rgba(0,0,0,0.05); border-radius: 6px;">
+                                <div style="display: flex; justify-content: space-between;">
+                                    <strong>${comp.name}</strong>
+                                    <span style="color: ${scoreColor}; font-weight: bold;">${comp.value}/5</span>
+                                </div>
+                                <div style="font-size: 0.9rem; margin-top: 5px;">${comp.description}</div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+            infoModal.classList.add('active');
+        }
+
+        // Clear all assessments
+        function clearAllAssessments() {
+            if (!confirm('Are you sure you want to delete ALL saved assessments? This action cannot be undone.')) return;
+            
+            localStorage.removeItem('ecosystemAssessments');
+            loadAssessments();
+        }
+
+        // Generate comprehensive PDF report
+        async function generateReport() {
+            const reportContainer = document.createElement('div');
+            reportContainer.style.cssText = `
+                position: fixed;
+                top: -10000px;
+                left: -10000px;
+                width: 800px;
+                background: white;
+                color: black;
+                padding: 40px;
+                font-family: Arial, sans-serif;
+            `;
+            
+            const date = new Date().toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            const time = new Date().toLocaleTimeString();
+            const overallScore = calculateOverallScore();
+            
+            reportContainer.innerHTML = `
+                <h1 style="color: #2e7d32; margin-bottom: 20px;">Ecosystem Health Assessment Report</h1>
+                <p style="color: #666; margin-bottom: 30px;">Generated on ${date} at ${time}</p>
+                
+                <div style="display: flex; justify-content: space-between; margin-bottom: 40px; background: #f5f5f5; padding: 20px; border-radius: 8px;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 48px; font-weight: bold; color: ${getScoreColor(overallScore / 10, 1)};">
+                            ${overallScore}%
+                        </div>
+                        <div>Overall Health Score</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 24px; font-weight: bold;">${selectedComponents.length}</div>
+                        <div>Components Assessed</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 24px; font-weight: bold;">${getScoreDescription(overallScore)}</div>
+                        <div>Ecosystem Status</div>
+                    </div>
+                </div>
+                
+                <h2 style="color: #2e7d32; margin-bottom: 20px;">Component Scores with Objective Criteria</h2>
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 40px;">
+                    <thead>
+                        <tr style="background: #2e7d32; color: white;">
+                            <th style="padding: 12px; text-align: left;">Component</th>
+                            <th style="padding: 12px; text-align: center;">Score</th>
+                            <th style="padding: 12px; text-align: left;">Category</th>
+                            <th style="padding: 12px; text-align: left;">Criteria Met</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${selectedComponents.map(comp => {
+                            const currentCriteria = comp.criteria[comp.value];
+                            return `
+                                <tr style="border-bottom: 1px solid #ddd;">
+                                    <td style="padding: 12px;">${comp.name}</td>
+                                    <td style="padding: 12px; text-align: center; font-weight: bold; color: ${getScoreColor(comp.value/5*10, 1)};">
+                                        ${comp.value}/5
+                                    </td>
+                                    <td style="padding: 12px;">${comp.category}</td>
+                                    <td style="padding: 12px; font-size: 0.9rem;">${currentCriteria ? currentCriteria.description : 'Not rated'}</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+                
+                <h2 style="color: #2e7d32; margin-bottom: 20px;">Priority Recommendations</h2>
+                <div style="margin-bottom: 40px;">
+                    ${[...selectedComponents]
+                        .sort((a, b) => a.value - b.value)
+                        .slice(0, 3)
+                        .map(comp => {
+                            const priority = getPriorityLevel(comp.value);
+                            const recommendation = getRecommendation(comp, priority);
+                            return `
+                                <div style="margin-bottom: 15px; padding: 15px; background: ${getScoreColor(comp.value/5*10, 0.1)}; border-left: 4px solid ${getScoreColor(comp.value/5*10, 1)};">
+                                    <h3 style="margin: 0 0 10px 0;">${comp.name} (${comp.value}/5) - ${comp.impact} Impact</h3>
+                                    <p style="margin: 0;">${recommendation}</p>
+                                    <p style="margin: 10px 0 0 0; font-size: 0.9rem; color: #666;">
+                                        <strong>Timeframe:</strong> ${getTimeframe(comp.impact)} | 
+                                        <strong>Measurement:</strong> ${comp.unit}
+                                    </p>
+                                </div>
+                            `;
+                        }).join('')}
+                </div>
+                
+                <div style="background: #e8f5e9; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+                    <h3 style="color: #2e7d32; margin-top: 0;">Next Steps for Ecosystem Management</h3>
+                    <ol>
+                        <li>Schedule a professional environmental assessment for detailed analysis</li>
+                        <li>Prioritize conservation efforts based on impact and feasibility</li>
+                        <li>Research available grants and funding for ecosystem restoration</li>
+                        <li>Engage local community in monitoring and protection efforts</li>
+                        <li>Re-assess ecosystem health in 6-12 months to track improvements</li>
+                    </ol>
+                </div>
+                
+                <div style="color: #666; font-size: 12px; border-top: 1px solid #ddd; padding-top: 20px;">
+                    <p><strong>Disclaimer:</strong> This assessment is based on the provided criteria. Actual ecosystem conditions may vary based on location, climate, and seasonal factors.</p>
+                    <p>© 2025 Ecosystem Health Assessment Tool | Developed by Jay Rowley</p>
+                </div>
+            `;
+            
+            document.body.appendChild(reportContainer);
+            
+            try {
+                // Generate canvas from the report container
+                const canvas = await html2canvas(reportContainer, {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false
+                });
+                
+                // Create PDF
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const imgWidth = 190;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                
+                pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 10, imgWidth, imgHeight);
+                
+                const reportName = prompt("Enter a name for the report:", `Ecosystem_Health_Report_${date.replace(/[^a-zA-Z0-9]/g, '-')}`);
+                if (reportName) {
+                    pdf.save(`${reportName}.pdf`);
+                }
+            } catch (error) {
+                console.error('Error generating report:', error);
+                alert('There was an error generating the report. Please try again.');
+            } finally {
+                document.body.removeChild(reportContainer);
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Theme toggle
+            themeToggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+                themeToggle.innerHTML = document.body.classList.contains('dark-mode') ? 
+                    '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+                updateCharts();
+            });
+            
+            // Reset button
+            resetBtn.addEventListener('click', () => {
+                if (confirm('Reset all scores to default values (3/5)?')) {
+                    selectedComponents.forEach(component => {
+                        component.value = 3;
+                    });
+                    renderSliders();
+                    updateDashboard();
+                }
+            });
+            
+            // Export button
+            exportBtn.addEventListener('click', generateReport);
+            
+            // Save assessment button
+            saveAssessmentBtn.addEventListener('click', saveAssessment);
+            
+            // Download PDF button
+            downloadPdfBtn.addEventListener('click', generateReport);
+            
+            // Clear assessments button
+            clearAssessmentsBtn.addEventListener('click', clearAllAssessments);
+            
+            // Close modal
+            closeModal.addEventListener('click', () => {
+                infoModal.classList.remove('active');
+            });
+            
+            // Close modal on backdrop click
+            infoModal.addEventListener('click', (e) => {
+                if (e.target === infoModal) {
+                    infoModal.classList.remove('active');
+                }
+            });
+        }
+
+        // Helper functions
+        function getComponentIcon(category) {
+            const icons = {
+                'Biodiversity': 'dove',
+                'Habitat': 'tree',
+                'Resources': 'tint',
+                'Threats': 'exclamation-triangle'
+            };
+            return icons[category] || 'leaf';
+        }
+
+        function getScoreColor(value, alpha = 0.6) {
+            // Convert 0-10 scale to color
+            if (value >= 7) return `rgba(76, 175, 80, ${alpha})`;
+            if (value >= 4) return `rgba(255, 193, 7, ${alpha})`;
+            return `rgba(244, 67, 54, ${alpha})`;
+        }
+
+        function getScoreDescription(score) {
+            if (score >= 80) return 'Excellent - Highly Healthy Ecosystem';
+            if (score >= 60) return 'Good - Healthy Ecosystem';
+            if (score >= 40) return 'Fair - Moderately Healthy';
+            if (score >= 20) return 'Poor - Ecosystem Stress';
+            return 'Critical - Severely Degraded';
+        }
+
+        function getPriorityLevel(score) {
+            if (score < 2) return 'critical';
+            if (score < 4) return 'warning';
+            return '';
+        }
+
+        function getRecommendation(component, priority) {
+            const recommendations = {
+                'species_diversity': `Implement species monitoring programs and protect critical habitats to enhance biodiversity. Consider reintroduction programs for native species.`,
+                'ecosystem_connectivity': `Create wildlife corridors and reduce fragmentation through strategic land management. Connect isolated habitat patches.`,
+                'water_availability': `Protect water sources from pollution and implement water conservation measures. Restore riparian zones.`,
+                'fauna_presence': `Protect key species habitats and reduce human-wildlife conflicts. Implement species-specific conservation plans.`,
+                'invasive_species': `Develop and implement invasive species management plans. Monitor and control spread through early detection.`,
+                'soil_quality': `Implement soil conservation practices like cover cropping and reduced tillage. Test and amend soil as needed.`,
+                'habitat_availability': `Protect existing habitats from degradation and restore damaged areas. Create new habitat where possible.`,
+                'human_impact': `Reduce human footprint through sustainable practices. Implement buffer zones around sensitive areas.`,
+                'vegetation_cover': `Plant native vegetation and prevent land clearing. Implement reforestation and afforestation programs.`
+            };
+            
+            let recommendation = recommendations[component.id] || `Focus on improving ${component.name} through targeted conservation strategies.`;
+            
+            // Add urgency based on score
+            if (component.value < 2) {
+                recommendation = `URGENT ACTION NEEDED: ${recommendation} Immediate intervention required to prevent further degradation.`;
+            } else if (component.value < 4) {
+                recommendation = `IMPROVEMENT NEEDED: ${recommendation} Plan and implement conservation measures within 6-12 months.`;
+            } else {
+                recommendation = `MAINTENANCE: ${recommendation} Continue monitoring and maintenance to preserve current health status.`;
+            }
+            
+            return recommendation;
+        }
+
+        function getTimeframe(impact) {
+            const timeframes = {
+                'High': 'Immediate - 3 months',
+                'Medium': '3 - 12 months',
+                'Low': '1 - 2 years'
+            };
+            return timeframes[impact] || 'Varies';
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
