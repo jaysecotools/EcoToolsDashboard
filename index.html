@@ -1,325 +1,147 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eco Tools Dashboard</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <style>
-        body {
-            font-family: 'Roboto', sans-serif;
-            background: linear-gradient(to right, #e0f7fa, #f1f8e9);
-            color: #333;
-            position: relative;
-        }
-        body::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: url('background.jpg') no-repeat center center fixed;
-            background-size: cover;
-            opacity: 0.5; /* Default opacity for background image */
-            z-index: -1;
-        }
-        .header {
-            background-color: #4CAF50;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 30px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-        .tool-card {
-            background: #ffffff;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s, box-shadow 0.3s;
-        }
-        .tool-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
-        }
-        .tool-card h5 {
-            color: #4CAF50;
-            font-weight: bold;
-        }
-        .btn-success {
-            background-color: #4CAF50;
-            border: none;
-        }
-        .btn-success:hover {
-            background-color: #45a049;
-        }
-        .footer {
-            text-align: center;
-            margin-top: 40px;
-            font-size: 14px;
-            color: #777;
-            padding: 20px 0;
-            background: rgba(255, 255, 255, 0.8); /* Semi-transparent background */
-        }
-        .footer a {
-            color: #4CAF50;
-            text-decoration: none;
-        }
-        .footer a:hover {
-            text-decoration: underline;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoTools Dashboard — Introductory Ecological Assessments</title>
+  <link rel="stylesheet" href="assets/css/app.css" />
 </head>
 <body>
-    <div class="header">
-        <h1>Eco Tools Dashboard</h1>
-        <p>Select a tool to use</p>
-        <p>
-            <a href="terms-of-use.html" target="_blank" style="margin-right: 20px;">Terms of Use</a>
-            <a href="how-to-use.html" target="_blank">How to Use</a>
-        </p>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <h1>🌱 EcoTools Dashboard</h1>
+        <p>Rapid ecological &amp; NRM checks — start with <strong>Basic</strong>, graduate to <strong>Advanced (Quantitative)</strong>.</p>
+      </div>
+      <div class="actions">
+        <a class="btn" href="how-to-use.html">How to Use</a>
+        <a class="btn" href="terms-of-use.html">Terms</a>
+        <button class="btn" id="theme-btn" type="button">🌙 Dark Mode</button>
+      </div>
+    </header>
+
+    <div class="filter-bar">
+      <div class="search-box">
+        <input id="search" class="input" type="search" placeholder="Search tools (e.g. coastal, soil, water, TAS)..." />
+      </div>
+      <div class="pills" id="category-pills">
+        <button class="pill active" data-cat="All">All</button>
+        <button class="pill" data-cat="Aquatic & Marine">Aquatic &amp; Marine</button>
+        <button class="pill" data-cat="Terrestrial & Vegetation">Terrestrial &amp; Vegetation</button>
+        <button class="pill" data-cat="Land Use & Impact">Land Use &amp; Impact</button>
+      </div>
     </div>
-    <div class="container">
-        <div class="row g-4">
-            <!-- Tool 1 Placeholder -->
-            <div class="col-md-4">
-                <div class="card tool-card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Ecosystem Health_Basic</h5>
-                        <p class="card-text">Evaluate fundamental ecosystem health indicators.</p>
-                        <a href="EcoHealthTool1.html" class="btn btn-success" target="_self">
-                            Launch Tool
-                        </a>
-                    </div>
-                </div>
+
+    <main class="grid" id="domains-grid"></main>
+
+    <section class="card" style="margin-top: 1.5rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <h2>📁 Recent Saved Assessments (All Tools)</h2>
+        <button class="btn btn-danger btn-sm" id="clear-all-btn" type="button">Clear All History</button>
+      </div>
+      <div id="global-history" style="margin-top:0.75rem;"></div>
+    </section>
+
+    <footer>
+      Developed by Jay Rowley • Educational &amp; Introductory Assessment Suite
+    </footer>
+  </div>
+
+  <script src="assets/js/tools-data.js"></script>
+  <script>
+    const STORAGE_KEY = "ecotools_v2_assessments";
+    let activeCategory = "All";
+
+    function applySavedTheme() {
+      const saved = localStorage.getItem("ecotools_theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const dark = saved ? saved === "dark" : prefersDark;
+      document.body.classList.toggle("dark", dark);
+      document.getElementById("theme-btn").textContent = dark ? "☀️ Light Mode" : "🌙 Dark Mode";
+    }
+
+    document.getElementById("theme-btn").addEventListener("click", () => {
+      const dark = !document.body.classList.contains("dark");
+      localStorage.setItem("ecotools_theme", dark ? "dark" : "light");
+      applySavedTheme();
+    });
+
+    function renderDomains() {
+      const query = document.getElementById("search").value.trim().toLowerCase();
+      const grid = document.getElementById("domains-grid");
+      const filtered = (window.ECO_DOMAINS || []).filter(d => {
+        const matchCat = activeCategory === "All" || d.category === activeCategory;
+        const text = `${d.title} ${d.summary} ${d.reference} ${d.category}`.toLowerCase();
+        return matchCat && (!query || text.includes(query));
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card"><p>No tools match your filter.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(d => `
+        <article class="card" style="border-top: 4px solid ${d.accent};">
+          <div class="domain-meta">
+            <span>${d.category}</span>
+            ${d.reference ? `<span class="badge">${d.reference}</span>` : ""}
+          </div>
+          <h2>${d.title}</h2>
+          <p style="color:var(--text-muted); font-size:0.92rem; margin:0;">${d.summary}</p>
+          <div class="tier-buttons">
+            ${d.tiers.basic ? `<a class="btn" href="tool.html?id=${encodeURIComponent(d.tiers.basic)}">Launch Basic</a>` : ""}
+            ${d.tiers.advanced ? `<a class="btn btn-primary" href="tool.html?id=${encodeURIComponent(d.tiers.advanced)}">Launch Advanced →</a>` : ""}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderHistory() {
+      const box = document.getElementById("global-history");
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (!list.length) {
+        box.innerHTML = `<p style="color:var(--text-muted); margin:0;">No saved assessments yet. Open any tool to record and save an assessment.</p>`;
+        return;
+      }
+      box.innerHTML = list.slice(0, 8).map(item => `
+        <div class="history-item">
+          <div>
+            <strong>${escapeHtml(item.siteName || "Unnamed Site")}</strong>
+            <span class="badge" style="margin-left:0.4rem;">${escapeHtml(item.toolTitle)} (${escapeHtml(item.tier)})</span>
+            <div style="font-size:0.82rem; color:var(--text-muted);">
+              ${new Date(item.date).toLocaleString()} ${item.observer ? "• Observer: " + escapeHtml(item.observer) : ""}
             </div>
-            <!-- Tool 2 Placeholder -->
-            <div class="col-md-4">
-                <div class="card tool-card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Ecosystem Health_Advanced</h5>
-                        <p class="card-text">Conduct a comprehensive assessment of ecosystem health.</p>
-                        <a href="Advanced Ecosystem Tool.html" class="btn btn-success" target="_self">
-                            Launch Tool
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <!-- Tool 3 Placeholder -->
-            <div class="col-md-4">
-                <div class="card tool-card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Coastal Ecosystem Health_Basic</h5>
-                        <p class="card-text">Assess primary health metrics of coastal ecosystems.</p>
-                        <a href="Coastal Ecosystem _TAS Coastal Works Manual.html" class="btn btn-success" target="_self">
-                            Launch Tool
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <!-- Tool 4 Placeholder -->
-            <div class="col-md-4">
-                <div class="card tool-card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Coastal Ecosystem Health_Advanced</h5>
-                        <p class="card-text">Perform an in-depth evaluation of coastal ecosystem health.</p>
-                        <a href="Advanced Coastal Tool.html" class="btn btn-success" target="_self">
-                            Launch Tool
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <!-- Tool 5 Placeholder -->
-            <div class="col-md-4">
-                <div class="card tool-card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Farm Health_Basic</h5>
-                        <p class="card-text">Monitor key aspects of farm health to enhance productivity.</p>
-                        <a href="Farm Health Tool_Intermediate.html" class="btn btn-success" target="_self">
-                            Launch Tool
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <!-- Tool 6 Placeholder -->
-            <div class="col-md-4">
-                <div class="card tool-card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Farm Health_Advanced</h5>
-                        <p class="card-text">Undertake a thorough analysis of farm health for optimal productivity.</p>
-                        <a href="Farm Health Tool_Advanced.html" class="btn btn-success" target="_self">
-                            Launch Tool
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <!-- Tool 7 Placeholder -->
-            <div class="col-md-4">
-                <div class="card tool-card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Freshwater Monitoring</h5>
-                        <p class="card-text">Track and evaluate freshwater quality parameters.</p>
-                        <a href="Freshwater Monitoring Tool.upgraded parameters.USE THIS ONE.html" class="btn btn-success" target="_self">
-                            Launch Tool
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <!-- Tool 8 Placeholder -->
-            <div class="col-md-4">
-                <div class="card tool-card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Marine Water Monitoring</h5>
-                        <p class="card-text">Assess critical health indicators of marine environments.</p>
-                        <a href="Marine Water Monitoring Tool.colour and assessment update.USE THIS ONE.html" class="btn btn-success" target="_self">
-                            Launch Tool
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <!-- Tool 9 Placeholder -->
-            <div class="col-md-4">
-                <div class="card tool-card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Riparian Health_Basic</h5>
-                        <p class="card-text">Evaluate essential health factors of riparian zones.</p>
-                        <a href="Riparian Health Assessment Tool.html" class="btn btn-success" target="_self">
-                            Launch Tool
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <!-- Tool 10 Placeholder -->
-            <div class="col-md-4">
-                <div class="card tool-card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Riparian Health_Advanced</h5>
-                        <p class="card-text">Conduct a detailed assessment of riparian area health.</p>
-                        <a href="Advanced Riparian Assessment.html" class="btn btn-success" target="_self">
-                            Launch Tool
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <!-- Tool 11 Placeholder -->
-            <div class="col-md-4">
-                <div class="card tool-card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Soil Health_Basic</h5>
-                        <p class="card-text">Assess fundamental soil health characteristics.</p>
-                        <a href="Soil Health Assessment Tool.1.html" class="btn btn-success" target="_self">
-                            Launch Tool
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <!-- Tool 12 Placeholder -->
-            <div class="col-md-4">
-                <div class="card tool-card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Soil Health_Advanced</h5>
-                        <p class="card-text">Perform a comprehensive soil health evaluation.</p>
-                        <a href="Advanced Soil Tool_metric.html" class="btn btn-success" target="_self">
-                            Launch Tool
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <!-- Tool 13 Placeholder -->
-            <div class="col-md-4">
-                <div class="card tool-card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Forest Health_Basic</h5>
-                        <p class="card-text">Evaluate the overall health of forests.</p>
-                        <a href="Forest Health Assessmsnt Tool_USE THIS ONE.html" class="btn btn-success" target="_self">
-                            Launch Tool
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <!-- Tool 14 Placeholder -->
-            <div class="col-md-4">
-                <div class="card tool-card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Forest Health_Advanced</h5>
-                        <p class="card-text">Analyse forest health through detailed metrics.</p>
-                        <a href="Advanced Forest Health Tool.html" class="btn btn-success" target="_self">
-                            Launch Tool
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <!-- Tool 15 Placeholder -->
-            <div class="col-md-4">
-                <div class="card tool-card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Wetland Health</h5>
-                        <p class="card-text">Evaluate the overall health of wetland ecosystems.</p>
-                        <a href="Wetland Health Assessment Tool1.html" class="btn btn-success" target="_self">
-                            Launch Tool
-                        </a>
-                    </div>
-                </div>
-            </div>  
-            <!-- Tool 16 Placeholder -->
-            <div class="col-md-4">
-                <div class="card tool-card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Biosecurity Assessment</h5>
-                        <p class="card-text">Identify and assess potential biosecurity risks.</p>
-                        <a href="Biosecurity Assessment Tool1.html" class="btn btn-success" target="_self">
-                            Launch Tool
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <!-- Tool 17 Placeholder -->
-            <div class="col-md-4">
-                <div class="card tool-card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Environmental Impact Assessment_Basic</h5>
-                        <p class="card-text">Determine the basic environmental impacts of projects.</p>
-                        <a href="Environmental Impact Assessment Tool.html" class="btn btn-success" target="_self">
-                            Launch Tool
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <!-- Tool 18 Placeholder -->
-            <div class="col-md-4">
-                <div class="card tool-card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Environmental Impact Assessment_Advanced</h5>
-                        <p class="card-text">Conduct an extensive analysis of project environmental impacts.</p>
-                        <a href="Advanced Environmental Impact tool.html" class="btn btn-success" target="_self">
-                            Launch Tool
-                        </a>
-                    </div>
-                </div>
-            </div>
-  <!--
-            <div class="col-md-4">
-                <div class="card tool-card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Home Bushfire Preparedness</h5>
-                        <p class="card-text">Evaluate your home's readiness for bushfire scenarios.</p>
-                        <a href="Home Bushfire Preparedness Tool_Advanced1.2_USE THIS ONE.html" class="btn btn-success" target="_self">
-                            Launch Tool
-                        </a>
-                    </div>
-                </div>
-            </div>
-            -->
-            <!-- Add more tools as needed -->
+          </div>
+          <div style="display:flex; align-items:center; gap:0.6rem;">
+            <strong>${item.overallScore}%</strong>
+            <a class="btn btn-sm" href="tool.html?id=${encodeURIComponent(item.toolId)}">Open Tool</a>
+          </div>
         </div>
-    </div>
-    <div class="footer">
-        <p>Developed by Jay Rowley, 2025</p>
-     </div>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+      `).join("");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    document.getElementById("category-pills").addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      activeCategory = btn.dataset.cat;
+      renderDomains();
+    });
+
+    document.getElementById("search").addEventListener("input", renderDomains);
+    document.getElementById("clear-all-btn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+    });
+
+    applySavedTheme();
+    renderDomains();
+    renderHistory();
+  </script>
 </body>
 </html>
-
-
